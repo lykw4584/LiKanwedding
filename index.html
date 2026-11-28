@@ -150,6 +150,14 @@ body.inapp-on .invite{width:min(80vw,calc(64vh*5/8),calc(64dvh*5/8),440px)}
   border-top:3px solid var(--ai);
 }
 #deck.on{transform:translate(-50%,0)}
+#fabRsvp{position:fixed;left:50%;bottom:calc(max(12px, env(safe-area-inset-bottom)) + 66px);transform:translate(-50%,40px);opacity:0;pointer-events:none;
+  z-index:41;display:inline-flex;align-items:center;gap:10px;white-space:nowrap;background:var(--shu);color:#fff;text-decoration:none;
+  font-family:var(--mincho);font-weight:700;font-size:17px;letter-spacing:.3em;padding:11px 20px 11px 22px;border-radius:30px;
+  box-shadow:0 8px 20px rgba(80,15,20,.35),inset 0 0 0 1px rgba(255,255,255,.18);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#fabRsvp.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#fabRsvp .dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+#fabRsvp .arr{font-family:var(--hand);letter-spacing:0;font-size:20px;line-height:1;margin-left:-2px}
+#fabRsvp:active{transform:translate(-50%,0) scale(.96)}
 #deck.b{border-top-color:var(--shu)}
 #deck svg{width:60px;height:34px;flex:none}
 #deck .meta{flex:1;min-width:0;line-height:1.3}
@@ -342,7 +350,7 @@ section{padding:64px 28px;position:relative}
 @media (hover:hover) and (pointer:fine){ .gal-arrow{display:grid;place-items:center} }
 
 /* ============ 翻面區 ============ */
-.flip-zone{text-align:center;padding:40px 28px calc(130px + env(safe-area-inset-bottom));position:relative}
+.flip-zone{text-align:center;padding:40px 28px calc(190px + env(safe-area-inset-bottom));position:relative}
 .flip-zone .eot{font-family:var(--mono);font-size:11px;letter-spacing:.4em;color:var(--muted)}
 .flip-zone .msg{margin-top:8px;font-family:var(--mincho);font-weight:700;font-size:20px;letter-spacing:.25em}
 .flip-zone .cas{width:78%;max-width:280px;margin:22px auto 0;cursor:pointer;position:relative}
@@ -430,7 +438,7 @@ body.side-b #sideB{display:block}
 .deadline b{color:var(--kincha);font-weight:700}
 .rsvp-cta{margin-top:10px;color:#f3e4c3;font-size:14px;letter-spacing:.25em}
 .rsvp-cta b{color:#d9bf8f}
-footer{text-align:center;padding:30px 28px calc(140px + env(safe-area-inset-bottom));color:#9fb0c9}
+footer{text-align:center;padding:30px 28px calc(200px + env(safe-area-inset-bottom));color:#9fb0c9}
 .credits{max-width:320px;margin:0 auto 46px;padding:18px 20px 14px;border:1px solid rgba(196,168,119,.45);border-radius:4px;position:relative}
 .credits::before{content:"";position:absolute;inset:4px;border:1px solid rgba(196,168,119,.18);border-radius:2px;pointer-events:none}
 .cr-title{font-family:var(--mono);font-size:11px;letter-spacing:.45em;color:var(--kincha);margin-bottom:10px}
@@ -505,6 +513,11 @@ footer .yin{width:52px;height:52px;margin-top:22px;transform:rotate(-4deg)}
   </div>
   <div class="cover-hint">輕觸邀請函・抽出內頁</div>
 </div>
+
+<!-- ============ 懸浮回覆按鈕 ============ -->
+<a id="fabRsvp" href="https://forms.gle/KLSmKh5UC1rg7zHJ8" target="_blank" rel="noopener" aria-label="回覆出席表單">
+  <span class="dot"></span>回覆出席<span class="arr">›</span>
+</a>
 
 <!-- ============ 迷你播放器 ============ -->
 <div id="deck" aria-hidden="true">
@@ -913,7 +926,7 @@ footer .yin{width:52px;height:52px;margin-top:22px;transform:rotate(-4deg)}
     click(); hiss(1.6);
     document.getElementById('coverCassette').classList.add('spinning');
     await wait(1300);
-    cover.classList.add('gone'); document.body.classList.remove('locked'); deck.classList.add('on'); setTimeout(()=>{tip.textContent='';markCnt(520);},900);
+    cover.classList.add('gone'); document.body.classList.remove('locked'); deck.classList.add('on'); fabState(); setTimeout(()=>{tip.textContent='';markCnt(520);},900);
     await wait(1100); cover.style.display='none';
   });
 
@@ -988,6 +1001,16 @@ footer .yin{width:52px;height:52px;margin-top:22px;transform:rotate(-4deg)}
     });
     toast.addEventListener('click',()=>{ if(idx>=0) step(); });
   })();
+
+  /* ---------- 懸浮回覆按鈕 ---------- */
+  const fab=$('fabRsvp'); let rsvpSeen=false;
+  function fabState(){
+    const done=(lastStage==='recorded'||lastStage==='after');
+    const show=!document.body.classList.contains('locked') && !done && !rsvpSeen;
+    fab.classList.toggle('on',show);
+  }
+  new IntersectionObserver(es=>{ rsvpSeen=es.some(e=>e.isIntersecting); fabState(); },{threshold:.3}).observe($('rsvpCard'));
+  setInterval(fabState,1000);
 
   /* ---------- 迷你播放器 ---------- */
   const hubL=document.getElementById('hubL'),hubR=document.getElementById('hubR');
